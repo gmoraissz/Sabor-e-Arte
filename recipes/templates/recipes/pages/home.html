@@ -6,8 +6,17 @@
 
 {% block content %}
 <div class="main-content main-content-list container">
-    {% for recipe in recipes %}
-        {% include 'recipes/partials/recipe.html' %}
-    {% endfor %}
+    {% if recipes %}
+        {% for recipe in recipes %}
+            {% include 'recipes/partials/recipe.html' %}
+        {% endfor %}
+    {% elif search_term %}
+        <div class="search-no-results">
+            <i class="fas fa-search-minus"></i>
+            <h2>Não existe uma receita com esse nome</h2>
+            <p>Não encontramos resultados para "{{ search_term }}".</p>
+            <a class="button button-dark" href="/">Pesquisar novamente</a>
+        </div>
+    {% endif %}
 </div>
 {% endblock content %}

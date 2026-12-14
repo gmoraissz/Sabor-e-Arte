@@ -49,12 +49,39 @@
                     </div>
                 </div>
 
-                <footer class="recipe-footer">
-                    <a class="recipe-read-more button button-dark button-full-width" href="/recipes/3/">
-                        <i class="fas fa-eye"></i>
-                        <span>ver mais...</span>
-                    </a>
-                </footer>
+                {% if not detail %}
+                    <footer class="recipe-footer">
+                        <a class="recipe-read-more button button-dark button-full-width" href="/recipes/{{ recipe.id }}/">
+                            <i class="fas fa-eye"></i>
+                            <span>ver mais...</span>
+                        </a>
+                    </footer>
+                {% endif %}
+
+                {% if detail %}
+                    <section class="recipe-details">
+                        <div class="recipe-details-section">
+                            <h3><i class="fas fa-balance-scale"></i> Ingredientes e quantidades</h3>
+                            <ul class="recipe-ingredients">
+                                {% for ingredient in recipe.ingredients %}
+                                    <li>
+                                        <strong>{{ ingredient.quantity }}</strong>
+                                        <span>{{ ingredient.name }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="recipe-details-section">
+                            <h3><i class="fas fa-utensils"></i> Modo de preparo</h3>
+                            <ol class="recipe-preparation-steps">
+                                {% for step in recipe.preparation_steps %}
+                                    <li>{{ step }}</li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                    </section>
+                {% endif %}
 
             </div>
             

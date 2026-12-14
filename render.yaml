@@ -16,6 +16,7 @@ services:
         value: postgres
       - key: POSTGRES_USER
         value: postgres.svaiubqipbtpmhxbcvdi
+      # Configure this secret manually in the Render dashboard.
       - key: POSTGRES_PASSWORD
         sync: false
       - key: POSTGRES_HOST

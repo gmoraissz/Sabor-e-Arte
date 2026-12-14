@@ -354,13 +354,16 @@ WhiteNoise e o PostgreSQL do Supabase. Para publicar:
 
 1. Envie o repositório ao GitHub e, no Render, crie um **Blueprint** conectado
    a esse repositório.
-2. Revise e aplique a configuração. O Render solicitará
-   `POSTGRES_PASSWORD`; informe a senha do projeto Supabase diretamente no
-   painel do Render, nunca no arquivo `render.yaml` ou no Git.
-3. O build instala as dependências, coleta os arquivos estáticos e aplica as
+2. Revise e aplique a configuração. O arquivo `.env` local não é enviado ao
+   Render. Depois de criar o serviço, abra **Environment** e adicione
+   `POSTGRES_PASSWORD` com a senha do banco Supabase.
+3. Salve a variável e inicie um novo deploy. Como o Blueprint marca essa
+   variável como `sync: false`, o valor é configurado apenas no painel do
+   Render, nunca no `render.yaml` ou no Git.
+4. O build instala as dependências, coleta os arquivos estáticos e aplica as
    migrações. O Render gera `DJANGO_SECRET_KEY` e fornece o host e a URL
    `onrender.com` para as configurações de host e CSRF.
-4. Quando o deploy terminar, abra a URL `.onrender.com` exibida no painel.
+5. Quando o deploy terminar, abra a URL `.onrender.com` exibida no painel.
 
 O blueprint usa o plano gratuito, que pode suspender o serviço quando estiver
 inativo. Para usar domínio próprio, adicione o domínio ao serviço e configure

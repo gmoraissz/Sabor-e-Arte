@@ -32,6 +32,19 @@ class RecipeCoverTests(SimpleTestCase):
             self.assertIsNotNone(finders.find(cover))
         self.assertEqual(len(RECIPE_COVERS), 6)
 
+    def test_home_references_available_stylesheets(self):
+        response = self.client.get('/')
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        for stylesheet in (
+            'global/css/global-styles.css',
+            'recipes/css/styles.css',
+        ):
+            with self.subTest(stylesheet=stylesheet):
+                self.assertIn(static(stylesheet), html)
+                self.assertIsNotNone(finders.find(stylesheet))
+
 
 class RecipeDetailTests(SimpleTestCase):
     def test_search_filters_recipes_by_name(self):

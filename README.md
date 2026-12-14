@@ -272,7 +272,7 @@ Em um ambiente preparado para produção:
 python manage.py collectstatic
 ```
 
-O diretório configurado como destino é `static/`.
+O diretório configurado como destino é `staticfiles/`.
 
 ## Arquivos estáticos e imagens
 
@@ -346,6 +346,25 @@ Não publique nem envie a senha do banco ou a `DJANGO_SECRET_KEY` em mensagens,
 arquivos versionados ou logs. A documentação do Supabase explica os modos de
 conexão e onde copiar os dados em
 [Connect to your database](https://supabase.com/docs/guides/database/connecting-to-postgres).
+
+### Publicar no Render
+
+O arquivo `render.yaml` prepara um serviço web no Render usando Gunicorn,
+WhiteNoise e o PostgreSQL do Supabase. Para publicar:
+
+1. Envie o repositório ao GitHub e, no Render, crie um **Blueprint** conectado
+   a esse repositório.
+2. Revise e aplique a configuração. O Render solicitará
+   `POSTGRES_PASSWORD`; informe a senha do projeto Supabase diretamente no
+   painel do Render, nunca no arquivo `render.yaml` ou no Git.
+3. O build instala as dependências, coleta os arquivos estáticos e aplica as
+   migrações. O Render gera `DJANGO_SECRET_KEY` e fornece o host e a URL
+   `onrender.com` para as configurações de host e CSRF.
+4. Quando o deploy terminar, abra a URL `.onrender.com` exibida no painel.
+
+O blueprint usa o plano gratuito, que pode suspender o serviço quando estiver
+inativo. Para usar domínio próprio, adicione o domínio ao serviço e configure
+`DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS` no painel do Render.
 
 ## Limitações atuais
 

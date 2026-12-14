@@ -292,23 +292,60 @@ e licenças das imagens locais.
 As principais configurações estão em `project/settings.py`:
 
 - Banco de dados: PostgreSQL, configurado pelas variáveis `POSTGRES_DB`,
-  `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` e `POSTGRES_PORT`.
+  `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` e
+  `POSTGRES_SSLMODE`.
+- Segredo Django: `DJANGO_SECRET_KEY`; em desenvolvimento local, o projeto
+  usa um valor inseguro de desenvolvimento se a variável não estiver definida.
+- Depuração: `DJANGO_DEBUG`, habilitada por padrão apenas para desenvolvimento.
+- Hosts permitidos: `DJANGO_ALLOWED_HOSTS`, separados por vírgula.
+- Origens confiáveis para CSRF: `DJANGO_CSRF_TRUSTED_ORIGINS`, separadas por vírgula.
 - Idioma padrão: `en-us`.
 - Fuso horário: `UTC`.
-- Modo de depuração: `DEBUG = True`.
-- Hosts permitidos: vazio, adequado para desenvolvimento local.
 - Template base global: `base_templates/`.
 - Diretório estático compartilhado: `base_static/`.
 - Aplicativo Django instalado: `recipes`.
 
-Antes de publicar em produção, o projeto deve ter uma configuração separada
-para ambiente real, com pelo menos:
+### Preparar a configuração de produção
 
-- `SECRET_KEY` obtida de uma variável de ambiente ou serviço de configuração.
-- `DEBUG = False`.
-- `ALLOWED_HOSTS` contendo os nomes de domínio autorizados.
-- Arquivos estáticos servidos por servidor web ou serviço de CDN.
-- Proteção HTTPS e configurações de segurança adequadas.
+Na plataforma de hospedagem, configure estas variáveis sem armazená-las no
+repositório:
+
+- `DJANGO_DEBUG=False`
+- `DJANGO_SECRET_KEY` com uma chave aleatória exclusiva para produção. Gere
+  uma com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
+- `DJANGO_ALLOWED_HOSTS` com o domínio do site, sem `https://`.
+- `DJANGO_CSRF_TRUSTED_ORIGINS` com as origens completas, incluindo protocolo,
+  por exemplo `https://seu-dominio.com`.
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` e
+  `POSTGRES_PORT` com os dados do PostgreSQL hospedado. Configure
+  `POSTGRES_SSLMODE` conforme o provedor (geralmente `require` em produção).
+
+Com `DJANGO_DEBUG=False`, o Django exige uma `DJANGO_SECRET_KEY` e ativa
+cookies seguros e redirecionamento HTTPS. O proxy da hospedagem deve enviar
+`X-Forwarded-Proto` corretamente.
+
+### PostgreSQL hospedado no Supabase
+
+1. No [painel do Supabase](https://supabase.com/dashboard), crie um projeto e
+   escolha uma região próxima da futura hospedagem do app. Defina uma senha
+   forte e exclusiva para o banco; não reutilize a senha de desenvolvimento.
+2. No projeto, abra **Connect** e escolha **Session pooler** para a conexão
+   Django quando a hospedagem do app usar rede IPv4. A conexão direta só é
+   adequada se a rede do app tiver suporte IPv6 ou IPv4 habilitado no projeto.
+3. Use a string apresentada pelo Supabase para preencher as variáveis de
+   ambiente da hospedagem. O usuário do pooler de sessão contém o identificador
+   do projeto (por exemplo, `postgres.<project-ref>`); copie host, porta,
+   usuário e banco exatamente da string, sem incluir a senha no repositório.
+4. Configure `POSTGRES_SSLMODE=require`. Configure também
+   `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` e
+   `DJANGO_CSRF_TRUSTED_ORIGINS` no painel da hospedagem.
+5. Depois de salvar as variáveis, execute `python manage.py migrate` no
+   ambiente de produção para criar as tabelas Django.
+
+Não publique nem envie a senha do banco ou a `DJANGO_SECRET_KEY` em mensagens,
+arquivos versionados ou logs. A documentação do Supabase explica os modos de
+conexão e onde copiar os dados em
+[Connect to your database](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
 ## Limitações atuais
 

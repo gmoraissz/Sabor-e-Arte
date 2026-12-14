@@ -29,14 +29,14 @@ uma página com ingredientes e modo de preparo.
 
 Os dados das receitas ficam em `utils/recipes/factory.py`. Neste momento, as
 receitas não são armazenadas no banco de dados nem gerenciadas por modelos do
-Django. O projeto usa SQLite apenas para os recursos padrão do Django, como
+Django. O PostgreSQL é usado pelos recursos padrão do Django, como
 autenticação e painel administrativo.
 
 ## Tecnologias
 
 - Python 3.15
 - Django 6.1.3
-- SQLite
+- PostgreSQL
 - HTML, CSS e Django Templates
 - Font Awesome 5 e Google Fonts
 
@@ -63,7 +63,7 @@ Sabor & Arte/
 │   └── models.py
 ├── utils/recipes/
 │   └── factory.py           # Dados simulados das receitas
-├── db.sqlite3               # Banco SQLite local
+├── requirements.txt         # Dependências Python
 ├── manage.py
 └── README.md
 ```
@@ -72,6 +72,7 @@ Sabor & Arte/
 
 - Windows 10 ou 11
 - Python 3.12 ou superior compatível com Django 6.1
+- PostgreSQL 14 ou superior
 - Git opcional, necessário somente para obter ou atualizar o projeto via Git
 - Navegador moderno
 
@@ -117,21 +118,48 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Instalar o Django
+### 3. Instalar as dependências
 
 ```powershell
-python -m pip install --upgrade pip
-python -m pip install Django==6.1.3
+python -m pip install -r requirements.txt
 ```
 
-### 4. Aplicar as migrações
+### 4. Configurar a conexão PostgreSQL
+
+Crie um banco chamado `sabor_arte` no PostgreSQL. Você pode usar o pgAdmin ou
+o `psql`; por exemplo:
+
+```sql
+CREATE DATABASE sabor_arte;
+```
+
+Crie o arquivo local `.env` a partir do exemplo:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+No arquivo `.env`, substitua `replace_with_your_postgres_password` pela senha
+do usuário PostgreSQL configurado. O arquivo `.env` é local e ignorado pelo
+Git; não o compartilhe nem o adicione ao controle de versão. Variáveis de
+ambiente já definidas no sistema têm precedência sobre os valores desse arquivo.
+
+O aplicativo usa `sabor_arte` como banco, `postgres` como usuário,
+`localhost` como host e `5432` como porta, a menos que esses valores sejam
+substituídos no `.env` ou no ambiente. Em produção, configure os valores na
+plataforma de hospedagem, sem armazenar senhas no código ou no repositório.
+
+### 5. Aplicar as migrações
 
 ```powershell
 python manage.py migrate
 ```
 
-O banco `db.sqlite3` já pode existir no repositório. As migrações não alteram
-os dados das receitas, que são carregados pela fábrica definida no projeto.
+As migrações criam as tabelas padrão do Django no PostgreSQL. O banco SQLite
+antigo, se existir, não é migrado automaticamente. Como as receitas são dados
+definidos em Python e não persistidos no banco, elas continuam disponíveis sem
+importação de dados.
 
 ## Executar o aplicativo
 
@@ -263,7 +291,8 @@ e licenças das imagens locais.
 
 As principais configurações estão em `project/settings.py`:
 
-- Banco de dados: SQLite, em `db.sqlite3`.
+- Banco de dados: PostgreSQL, configurado pelas variáveis `POSTGRES_DB`,
+  `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` e `POSTGRES_PORT`.
 - Idioma padrão: `en-us`.
 - Fuso horário: `UTC`.
 - Modo de depuração: `DEBUG = True`.
@@ -318,8 +347,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 Confirme que o ambiente virtual está ativo e reinstale o Django:
 
 ```powershell
-python -m pip install Django==6.1.3
+python -m pip install -r requirements.txt
 ```
+
+### Não foi possível conectar ao PostgreSQL
+
+Se aparecer `fe_sendauth: no password supplied`, confira se substituiu o
+valor de exemplo em `.env` pela senha correta do usuário PostgreSQL. Também
+confirme que o serviço está em execução, que o banco existe e que os demais
+valores de conexão no `.env` correspondem ao servidor.
+
+Se aparecer `password authentication failed`, a senha em `.env` não coincide
+com a senha atual do usuário no PostgreSQL. Altere a senha desse usuário pela
+ferramenta administrativa do PostgreSQL para que coincida com a configuração
+local; não inclua a senha real neste README.
 
 ### Porta 8000 já está em uso
 
